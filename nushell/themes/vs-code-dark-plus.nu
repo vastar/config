@@ -126,7 +126,8 @@ export def "update terminal" [] {
 export module activate {
     export-env {
         set color_config
-        update terminal
+        # Do not change terminal fg/bg/cursor: keep foot's transparency.
+        # update terminal
     }
 }
 
