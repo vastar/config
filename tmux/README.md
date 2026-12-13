@@ -82,72 +82,100 @@ Prefix: `Ctrl+b`. Press and release it, then press the key.
 | Copy-mode | `Ctrl+b`, `[`; exit with `q` |
 | tmux command prompt | `Ctrl+b`, `:` |
 
-## F12 modal mode
+## Alt selection outside modal modes
 
-Press `F12` to enter navigation mode. No prefix is needed inside the mode.
+These shortcuts work in normal mode, outside the `MOVE`/`SWAP`/`RESIZE`/`SPLIT`/`WINDOW` modes.
+
+| Keys | Action |
+|---|---|
+| `Alt+1`…`Alt+9` | select window (tab) by number |
+| `Shift+Alt+1`…`Shift+Alt+9` | select pane by number and flash pane numbers for 350 ms |
+
+Shift+Alt+digits use the shifted symbols:
+
+- US: `! @ # $ % ^ & * (`
+- RU: `! " № ; % : ? * (`
+
+`Alt+0` still exits modal mode. Inside a modal mode these Alt+digit shortcuts are intentionally ignored.
+
+## Alt modal modes
+
+Modes are flat: switch to any mode directly with `Alt`, without nested submode letters. The Alt selectors work from normal mode and from any other mode.
+
+| Keys | Mode |
+|---|---|
+| `Alt+m` | MOVE |
+| `Alt+x` | SWAP |
+| `Alt+r` | RESIZE |
+| `Alt+s` | SPLIT |
+| `Alt+w` | WINDOW |
+| `Alt+0` | exit to normal mode |
+
+Exit is also available with `q` or `Esc`.
 
 The right side of the status bar shows the current mode: `MOVE`, `SWAP`, `RESIZE`, `SPLIT`, `WINDOW`.
 
-Exit:
+Other keys are ignored in a mode (the `Any` binding), so accidental input does not reach the shell.
 
-- `q` — return to normal mode;
-- `F12` — exit;
-- `Esc` — from a submode back to `MOVE`; from `MOVE` it exits.
+Russian layout:
 
-Other keys are ignored in the mode (the `Any` binding), so accidental input does not reach the shell.
+- `Alt+ь` / `Alt+ч` / `Alt+к` / `Alt+ы` / `Alt+ц` — MOVE / SWAP / RESIZE / SPLIT / WINDOW;
+- `Alt+0` — exit;
+- `h/j/k/l` → `р/о/л/д`;
+- `q` → `й`;
+- `H/J/K/L` → `Р/О/Л/Д`;
+- in SPLIT mode: `d` → `в`;
+- in WINDOW mode: `t/T/d/w/W` → `е/Е/в/ц/Ц`.
 
-### MOVE — pane navigation
+### MOVE — pane navigation (`Alt+m`)
 
 | Keys | Action |
 |---|---|
 | `h` / `j` / `k` / `l` | pane left / down / up / right |
 | `1`…`9` | select pane by number |
-| `x` | enter SWAP mode |
-| `r` | enter RESIZE mode |
-| `s` | enter SPLIT mode |
-| `w` | enter WINDOW mode |
 
-### SWAP — swapping panes
+### SWAP — swapping panes (`Alt+x`)
 
 | Keys | Action |
 |---|---|
-| `x`, then `h/j/k/l` | swap the current pane with its neighbor in that direction |
-| `x`, then `1`…`9` | swap with pane N |
+| `h/j/k/l` | swap the current pane with its neighbor in that direction |
+| `1`…`9` | swap with pane N |
 
 Focus stays on the moved pane. At an edge with no neighboring pane, nothing happens.
 
-### RESIZE — resizing
+### RESIZE — resizing (`Alt+r`)
 
 | Keys | Action |
 |---|---|
-| `r`, then `h/j/k/l` | resize by 1 cell |
-| `r`, then `H/J/K/L` | resize by 5 cells |
+| `h/j/k/l` | resize by 1 cell |
+| `H/J/K/L` | resize by 5 cells |
 
-### SPLIT — creating splits
-
-| Keys | Action |
-|---|---|
-| `s`, then `h` | new split on the left |
-| `s`, then `l` | new split on the right |
-| `s`, then `j` | new split below |
-| `s`, then `k` | new split above |
-
-The mode stays active after creating a split.
-
-### WINDOW — tabs
+### SPLIT — creating splits (`Alt+s`)
 
 | Keys | Action |
 |---|---|
-| `w`, then `h` / `l` | previous / next window |
-| `w`, then `j` / `k` | also switch windows |
-| `w`, then `1`…`9` | select window by number |
-| `w`, then `H` / `L` | move the current window left / right; focus follows it |
-| `w`, then `t` | new window in the current directory |
-| `w`, then `T` | break the current pane out into a new window |
-| `w`, then `d` | close the current window without confirmation |
-| `w`, then `Shift+1`…`Shift+9` | move the current pane into window 1…9 |
-| `w`, then `w` | pop out the current pane into a new foot window |
-| `w`, then `W` | pop out the current window into a new foot window |
+| `h` | new split on the left |
+| `l` | new split on the right |
+| `j` | new split below |
+| `k` | new split above |
+| `d` | close the current pane |
+
+The mode stays active after creating a split. `d` closes the current pane without confirmation.
+
+### WINDOW — tabs (`Alt+w`)
+
+| Keys | Action |
+|---|---|
+| `h` / `l` | previous / next window |
+| `j` / `k` | also switch windows |
+| `1`…`9` | select window by number |
+| `H` / `L` | move the current window left / right; focus follows it |
+| `t` | new window in the current directory |
+| `T` | break the current pane out into a new window |
+| `d` | close the current window without confirmation |
+| `Shift+1`…`Shift+9` | move the current pane into window 1…9 |
+| `w` | pop out the current pane into a new foot window |
+| `W` | pop out the current window into a new foot window |
 
 Shift+digits are supported in both US and RU layouts:
 
@@ -167,8 +195,8 @@ Shift+digits are supported in both US and RU layouts:
 
 This feature is available only on KDE Plasma with KWin. On any other desktop the `w` and `W` shortcuts exit silently and do nothing.
 
-- `w`, then `w` — move the current pane into a new maximized foot window;
-- `w`, then `W` — move the current window (tab) into a new maximized foot window.
+- `Alt+w`, then `w` — move the current pane into a new maximized foot window;
+- `Alt+w`, then `W` — move the current window (tab) into a new maximized foot window.
 
 The pane or window is moved, not copied. Its tmux session and processes continue in the new foot window.
 
@@ -215,8 +243,9 @@ Warning: because of `exit-unattached on`, running `source-file` with no attached
 
 ## Troubleshooting
 
-- On laptops, `F12` may require `Fn+F12`.
-- `F12` is captured globally by tmux; applications inside will not see it.
+- Mode switching uses `Alt`. KDE does not bind `Alt+m/x/r/s/w` by default, but individual applications may.
+- Caps Lock is not visible to tmux; reset modes with `Alt+0`, `Esc` or `q`.
+- If an Alt combination does not reach tmux, check KDE global shortcuts and the terminal's Alt handling.
 - If the mode indicator does not update, make sure a client is attached and run `tmux refresh-client -S` from inside.
 - If a Shift+digit does not work, check the keyboard layout: separate RU symbol variants are bound.
 - `d` in WINDOW mode closes the window immediately; replace the command with `confirm-before` if confirmation is preferred.
