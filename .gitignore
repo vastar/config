@@ -5,6 +5,7 @@
 !cmus/rc
 !cmus/default.theme
 !environment.d/**
+!foot/**
 !git/default
 !lazydocker/**
 !lazygit/**
