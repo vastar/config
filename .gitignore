@@ -5,6 +5,7 @@
 !cmus/rc
 !cmus/default.theme
 !environment.d/**
+!fontconfig/conf.d/**
 !foot/**
 !git/default
 !lazydocker/**
