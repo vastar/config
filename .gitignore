@@ -3,6 +3,7 @@
 !.gitignore
 !byedpi/**
 !cmus/rc
+!cmus/default.theme
 !environment.d/**
 !git/default
 !lazydocker/**
