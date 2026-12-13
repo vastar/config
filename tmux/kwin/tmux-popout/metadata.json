@@ -1,0 +1,17 @@
+{
+    "KPackageStructure": "KWin/Script",
+    "KPlugin": {
+        "Id": "tmux-popout",
+        "Name": "tmux popout placement",
+        "Description": "Place tmux popout foot windows on a suitable output",
+        "Icon": "preferences-system-windows-script-test",
+        "License": "MIT",
+        "Version": "1.0",
+        "Authors": [
+            {
+                "Name": "OpenCode"
+            }
+        ]
+    },
+    "X-Plasma-API": "javascript"
+}

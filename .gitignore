@@ -11,6 +11,7 @@
 !nushell/**
 nushell/history.txt
 !nvim/**
+!tmux/**
 !readline/**
 !user-dirs.locale
 !yazi/*
