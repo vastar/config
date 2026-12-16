@@ -16,6 +16,7 @@ local hl = {
   type_param = "@type.parameter",
   method = "@function.method",
   parameter = "@variable.parameter",
+  property = "@property",
   bracket = "@punctuation.bracket",
   delimiter = "@punctuation.delimiter",
   operator = "@operator",
@@ -554,6 +555,126 @@ local function highlight_method_line(buf, row, line, tokens)
   return true
 end
 
+local function highlight_property_name(buf, row, tokens, start_index, end_index)
+  local depth = 0
+  local last_dot
+  for i = start_index, end_index do
+    local token = tokens[i]
+    if token.kind == "symbol" then
+      if token.text == "<" then
+        depth = depth + 1
+      elseif token.text == ">" then
+        depth = math.max(depth - 1, 0)
+      elseif token.text == "." and depth == 0 then
+        last_dot = i
+      end
+    end
+  end
+
+  local property_start = start_index
+  if last_dot then
+    if last_dot > start_index then
+      mark_type_tokens(buf, row, tokens, start_index, last_dot - 1)
+    end
+    property_start = last_dot + 1
+  end
+  local property_token = tokens[property_start]
+  if property_token and property_token.kind == "ident" then
+    mark_token(buf, row, property_token, hl.property)
+  end
+end
+
+local property_accessor_keywords = {
+  get = true,
+  set = true,
+  init = true,
+  add = true,
+  remove = true,
+}
+
+local function highlight_property_line(buf, row, line, tokens)
+  local open_index
+  for i, token in ipairs(tokens) do
+    if token.kind == "symbol" and token.text == "{" then
+      open_index = i
+      break
+    end
+  end
+  if not open_index or open_index < 2 then
+    return false
+  end
+
+  local depth = 0
+  local close_index
+  local has_accessor = false
+  for i = open_index, #tokens do
+    local token = tokens[i]
+    if token.kind == "symbol" and token.text == "{" then
+      depth = depth + 1
+    elseif token.kind == "symbol" and token.text == "}" then
+      depth = depth - 1
+      if depth == 0 then
+        close_index = i
+        break
+      end
+    elseif token.kind == "ident" and property_accessor_keywords[token.text] then
+      has_accessor = true
+    end
+  end
+  if not close_index or not has_accessor then
+    return false
+  end
+
+  clear_line(buf, row, #line)
+
+  local first = 1
+  while first < open_index do
+    local token = tokens[first]
+    if token.kind == "ident" and modifier_keywords[token.text] then
+      mark_token(buf, row, token, hl.modifier_keyword)
+      first = first + 1
+    else
+      break
+    end
+  end
+
+  local boundary = split_type_and_name(tokens, line, first, open_index - 1)
+  if boundary and boundary > first then
+    mark_type_tokens(buf, row, tokens, first, boundary - 1)
+    highlight_property_name(buf, row, tokens, boundary, open_index - 1)
+  else
+    highlight_property_name(buf, row, tokens, first, open_index - 1)
+  end
+
+  mark_token(buf, row, tokens[open_index], hl.bracket)
+  mark_token(buf, row, tokens[close_index], hl.bracket)
+  for i = open_index + 1, close_index - 1 do
+    local token = tokens[i]
+    if token.kind == "ident" and (property_accessor_keywords[token.text] or modifier_keywords[token.text]) then
+      mark_token(buf, row, token, hl.keyword)
+    elseif token.kind == "symbol" and token.text == ";" then
+      mark_token(buf, row, token, hl.delimiter)
+    end
+  end
+
+  for j = close_index + 1, #tokens do
+    local token = tokens[j]
+    if token.kind == "symbol" and token.text == "=" then
+      mark_token(buf, row, token, hl.operator)
+    elseif token.kind == "ident" then
+      if token.text == "null" or token.text == "true" or token.text == "false" then
+        mark_token(buf, row, token, hl.literal)
+      elseif token.text == "default" then
+        mark_token(buf, row, token, hl.constraint_keyword)
+      elseif builtin_types[token.text] then
+        mark_token(buf, row, token, hl.builtin_type)
+      end
+    end
+  end
+
+  return true
+end
+
 local function highlight_code_line(buf, row, line)
   local trimmed = vim.trim(line)
   if trimmed == "" then
@@ -566,7 +687,10 @@ local function highlight_code_line(buf, row, line)
   if highlight_type_line(buf, row, line, tokens) then
     return
   end
-  highlight_method_line(buf, row, line, tokens)
+  if highlight_method_line(buf, row, line, tokens) then
+    return
+  end
+  highlight_property_line(buf, row, line, tokens)
 end
 
 function M.highlight_preview(buf)
