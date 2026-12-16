@@ -148,11 +148,14 @@ vim.api.nvim_create_autocmd("InsertCharPre", {
   end,
 })
 
-for _, lsp in pairs(lsps) do
-  local name, config = lsp[1], lsp[2]
-  vim.lsp.enable(name)
-  if config then
-    vim.lsp.config(name, config)
+local function setup_lsps()
+  local installer = require("config.lsp.installer")
+  for _, lsp in ipairs(lsps) do
+    local name, config = lsp[1], lsp[2]
+    if config then
+      vim.lsp.config(name, config)
+    end
+    installer.enable(name)
   end
 end
 
@@ -171,4 +174,5 @@ end
 
 return {
   signature_help = show_signature_help,
+  setup_lsps = setup_lsps,
 }

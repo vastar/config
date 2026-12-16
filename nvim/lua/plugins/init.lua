@@ -22,6 +22,7 @@ vim.pack.add({
   -- lsp
   "https://github.com/nvim-treesitter/nvim-treesitter",
   "https://github.com/neovim/nvim-lspconfig",
+  "https://github.com/mason-org/mason.nvim",
   -- file types
   "https://github.com/hat0uma/csvview.nvim",
   "https://github.com/rest-nvim/rest.nvim",
@@ -52,6 +53,7 @@ require("plugins.sort")
 require("plugins.text-case")
 require("plugins.which-key")
 require("plugins.snacks")
+require("plugins.mason")
 require("plugins.treesitter")
 require("plugins.csvview")
 require("plugins.rest")
