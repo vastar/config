@@ -1,5 +1,10 @@
 -- Non-plugin keymaps
 
+-- Delete previous word in Insert, Command-line and Search modes.
+-- Terminals encode Ctrl+Backspace differently: foot sends <C-H>, others may send <C-BS>.
+vim.keymap.set({ "i", "c" }, "<C-H>", "<C-W>", { desc = "Delete word before cursor" })
+vim.keymap.set({ "i", "c" }, "<C-BS>", "<C-W>", { desc = "Delete word before cursor" })
+
 -- Toggle the use of typing language characters
 vim.keymap.set({ "i", "c" }, "<A-Space>", "<C-^>", { desc = "Toggle the use of typing language characters" })
 

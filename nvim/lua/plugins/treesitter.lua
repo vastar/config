@@ -21,6 +21,7 @@ require("nvim-treesitter").install({
   "nu",
   "powershell",
   "python",
+  "regex",
   "rust",
   "scss",
   "sql",
@@ -29,4 +30,15 @@ require("nvim-treesitter").install({
   "xml",
   "yaml",
   "zsh",
+})
+
+-- Enable Treesitter highlighting (and injections) for buffers whose parser is installed
+vim.api.nvim_create_autocmd("FileType", {
+  group = vim.api.nvim_create_augroup("treesitter_highlight", { clear = true }),
+  callback = function(args)
+    if vim.bo[args.buf].filetype == "" then
+      return
+    end
+    pcall(vim.treesitter.start, args.buf)
+  end,
 })

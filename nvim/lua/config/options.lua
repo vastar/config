@@ -14,6 +14,7 @@ vim.o.tabstop = 2 -- Defines the column multiple used to display the Horizontal 
 vim.o.softtabstop = 2 -- Create soft tab stops, separated by 'softtabstop' number of columns
 vim.o.autoindent = true -- Copy indent from current line when starting a new line
 vim.o.smartindent = true -- Do smart autoindenting when starting a new line
+vim.o.virtualedit = "insert" -- Keep virtual column on empty lines in Insert mode without inserting spaces
 vim.o.shiftwidth = 2 -- Number of columns that make up one level of (auto)indentation
 vim.o.shiftround = true -- Round indent to multiple of 'shiftwidth'
 
