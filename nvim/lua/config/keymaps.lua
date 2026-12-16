@@ -76,3 +76,6 @@ require("config.generators")
 
 -- Search only within the visible lines of the current window
 require("config.visible_search")
+
+-- Escape/unescape helpers for XML, HTML, JSON and URL content
+require("config.escaping")
