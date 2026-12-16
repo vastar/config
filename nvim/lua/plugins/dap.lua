@@ -146,6 +146,45 @@ end
 
 M.open_picker = open_debug_picker
 
+local function open_breakpoint_picker()
+  load_dap()
+  local breakpoints = require("dap.breakpoints")
+  local items = {}
+
+  for bufnr, bps in pairs(breakpoints.get()) do
+    local file = vim.api.nvim_buf_get_name(bufnr)
+    for _, bp in ipairs(bps) do
+      local source = vim.api.nvim_buf_get_lines(bufnr, bp.line - 1, bp.line, false)[1] or ""
+      items[#items + 1] = {
+        file = file,
+        pos = { bp.line, 0 },
+        line = vim.trim(source),
+      }
+    end
+  end
+
+  if #items == 0 then
+    vim.notify("No breakpoints set", vim.log.levels.INFO)
+    return
+  end
+
+  table.sort(items, function(a, b)
+    if a.file == b.file then
+      return a.pos[1] < b.pos[1]
+    end
+    return a.file < b.file
+  end)
+
+  require("snacks").picker.pick({
+    title = "Breakpoints",
+    items = items,
+    format = "file",
+    preview = "file",
+  })
+end
+
+M.open_breakpoint_picker = open_breakpoint_picker
+
 local function map(lhs, rhs, desc)
   vim.keymap.set("n", lhs, function()
     load_dap()
@@ -173,6 +212,8 @@ map("<F10>", "DapStepOver", "Step over")
 map("<F11>", "DapStepInto", "Step into")
 map("<F12>", "DapStepOut", "Step out")
 map("<leader>db", "DapToggleBreakpoint", "Toggle breakpoint")
+map("<leader>dB", function() require("dap").clear_breakpoints() end, "Delete all breakpoints")
+vim.keymap.set("n", "<leader>ds", open_breakpoint_picker, { desc = "Search breakpoints" })
 map("<leader>dc", function() require("dap").run_to_cursor() end, "Run to cursor")
 map("<leader>dr", "DapToggleRepl", "Toggle DAP REPL")
 map("<leader>dj", function() require("dap").down() end, "Go down stack frame")
