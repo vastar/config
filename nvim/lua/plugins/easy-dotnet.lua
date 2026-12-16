@@ -83,6 +83,9 @@ vim.keymap.set("n", "<leader>sp", function()
   require("easy-dotnet.csproj-mappings").add_project_reference(project)
 end, { desc = "Add project reference" })
 
+-- Show Roslyn syntax tree for the current C# buffer
+require("config.dotnet.syntax_tree")
+
 -- ProjX semantic tokens color XML tags as types; use treesitter XML highlighting instead
 vim.api.nvim_create_autocmd("LspAttach", {
   group = vim.api.nvim_create_augroup("easy_dotnet_projx_semantic_tokens", { clear = true }),

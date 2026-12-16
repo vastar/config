@@ -428,7 +428,48 @@ vim.keymap.set("n", "<leader>n", function() Snacks.notifier.show_history() end, 
 vim.keymap.set("n", "<leader>bd", function() Snacks.bufdelete() end, { desc = "Delete Buffer" })
 vim.keymap.set("n", "<leader>cR", function() Snacks.rename.rename_file() end, { desc = "Rename File" })
 vim.keymap.set({ "n", "v" }, "<leader>gB", function() Snacks.gitbrowse() end, { desc = "Git Browse" })
-vim.keymap.set("n", "<leader>gg", function() Snacks.lazygit() end, { desc = "Lazygit" })
+local function float_tool_window(win)
+  vim.wo[win.win].winblend = 1
+end
+
+vim.keymap.set("n", "<leader>gg", function()
+  Snacks.lazygit({ win = { on_win = float_tool_window } })
+end, { desc = "Lazygit" })
+
+local function open_float_tool(binary, args)
+  local snacks = require("snacks")
+  if vim.fn.executable(binary) ~= 1 then
+    snacks.notify.warn(binary .. " is not installed")
+    return
+  end
+  pcall(require, "snacks.lazygit")
+  local cmd = { binary }
+  if args and args ~= "" then
+    vim.list_extend(cmd, vim.split(args, "%s+", { trimempty = true }))
+  end
+  snacks.terminal(cmd, {
+    win = {
+      style = "lazygit",
+      on_win = float_tool_window,
+    },
+  })
+end
+
+vim.keymap.set("n", "<leader>gD", function()
+  open_float_tool("lazydocker")
+end, { desc = "Lazydocker" })
+
+vim.keymap.set("n", "<leader>gN", function()
+  open_float_tool("lazydotnet")
+end, { desc = "Lazydotnet" })
+
+vim.api.nvim_create_user_command("Lazydocker", function(opts)
+  open_float_tool("lazydocker", opts.args)
+end, { nargs = "*", desc = "Open Lazydocker in a float" })
+
+vim.api.nvim_create_user_command("Lazydotnet", function(opts)
+  open_float_tool("lazydotnet", opts.args)
+end, { nargs = "*", desc = "Open Lazydotnet in a float" })
 vim.keymap.set("n", "<leader>un", function() Snacks.notifier.hide() end, { desc = "Dismiss All Notifications" })
 vim.keymap.set("n", "<c-/>", function() Snacks.terminal() end, { desc = "Toggle Terminal" })
 vim.keymap.set("n", "<c-_>", function() Snacks.terminal() end, { desc = "which_key_ignore" })
