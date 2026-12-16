@@ -18,3 +18,8 @@
 	cmd = nvim \"$MERGED\" -c \"CodeDiff merge \\\"$MERGED\\\"\"
 [init]
 	defaultBranch = main
+[color "diff"]
+	new = "normal #1f3d1f"
+	old = "normal #4a1f1f"
+	meta = "normal #2a2a2a"
+	frag = "normal #1f2a3f"
