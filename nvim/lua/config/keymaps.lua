@@ -48,6 +48,33 @@ vim.keymap.set("n", "<leader>ls", function()
   require("config.lsp").signature_help()
 end, { desc = "Show signature help" })
 
+-- Format current buffer
+vim.keymap.set("n", "<leader>lf", function()
+  vim.lsp.buf.format({ async = true })
+end, { desc = "Format buffer" })
+
+-- Format visual selection
+vim.keymap.set("x", "<leader>lf", function()
+  local mode = vim.fn.mode()
+  local start_pos = vim.fn.getpos("v")
+  local end_pos = vim.fn.getpos(".")
+  local start = { start_pos[2], start_pos[3] - 1 }
+  local end_ = { end_pos[2], end_pos[3] - 1 }
+  if start[1] > end_[1] or (start[1] == end_[1] and start[2] > end_[2]) then
+    start, end_ = end_, start
+  end
+  if mode == "V" then
+    start[2] = 0
+    local line = vim.api.nvim_buf_get_lines(0, end_[1] - 1, end_[1], false)[1] or ""
+    end_[2] = #line
+  end
+  vim.cmd("normal! \27")
+  vim.lsp.buf.format({
+    async = true,
+    range = { ["start"] = start, ["end"] = end_ },
+  })
+end, { desc = "Format selection" })
+
 -- Expand a C# snippet trigger before the cursor
 vim.keymap.set("i", "<C-l>", function()
   require("config.snippets").expand()
