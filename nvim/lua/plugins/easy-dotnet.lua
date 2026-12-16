@@ -14,6 +14,11 @@ local function load_easy_dotnet()
     auto_bootstrap_namespace = {
       type = "file_scoped",
     },
+    debugger = {
+      -- Use system netcoredbg through a wrapper that preloads libunwind.
+      -- Without it .NET 11 fails with CORDBG_E_DEBUG_COMPONENT_MISSING (0x80131c3c).
+      bin_path = vim.fn.stdpath("config") .. "/tools/netcoredbg",
+    },
     lsp = {
       config = {
         settings = {

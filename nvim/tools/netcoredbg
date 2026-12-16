@@ -1,0 +1,14 @@
+#!/bin/sh
+# Work around libmscordaccore.so missing libunwind linkage in the .NET 11
+# runtime package on Arch; without this netcoredbg fails to attach with
+# CORDBG_E_DEBUG_COMPONENT_MISSING (0x80131c3c).
+
+for lib in /usr/lib/libunwind-x86_64.so.8 /usr/lib/libunwind-x86_64.so; do
+  if [ -e "$lib" ]; then
+    LD_PRELOAD="${LD_PRELOAD:+$LD_PRELOAD:}$lib"
+    export LD_PRELOAD
+    break
+  fi
+done
+
+exec /usr/bin/netcoredbg "$@"

@@ -1,6 +1,7 @@
 local M = {}
 local listeners_installed = false
 local dotnet_symbols = require("config.dotnet.symbols")
+local dotnet_counters = require("config.dotnet.counters")
 
 local function install_debug_ui_listeners()
   if listeners_installed then
@@ -10,11 +11,12 @@ local function install_debug_ui_listeners()
 
   local dap = require("dap")
   local ui_active = false
+  local saved_focus = nil
+  local explorer_was_open = false
   local explorer_cwd = nil
 
   local function close_explorer()
     if not package.loaded["snacks"] and not package.loaded["snacks.picker"] then
-      explorer_cwd = explorer_cwd or vim.fn.getcwd()
       return
     end
 
@@ -23,11 +25,61 @@ local function install_debug_ui_listeners()
     end)
     local picker = ok and pickers and pickers[1] or nil
     if picker then
+      explorer_was_open = true
       explorer_cwd = picker:cwd()
       pcall(picker.close, picker)
-    else
-      explorer_cwd = explorer_cwd or vim.fn.getcwd()
     end
+  end
+
+  local function is_file_window(win)
+    if not vim.api.nvim_win_is_valid(win) then
+      return false
+    end
+    local buf = vim.api.nvim_win_get_buf(win)
+    return vim.api.nvim_buf_is_valid(buf) and vim.bo[buf].buftype == "" and vim.api.nvim_buf_get_name(buf) ~= ""
+  end
+
+  local function capture_focus()
+    local win = vim.api.nvim_get_current_win()
+    if not is_file_window(win) then
+      for _, candidate in ipairs(vim.api.nvim_list_wins()) do
+        if is_file_window(candidate) then
+          win = candidate
+          break
+        end
+      end
+    end
+    local buf = vim.api.nvim_win_get_buf(win)
+    saved_focus = {
+      win = win,
+      buf = buf,
+      view = vim.api.nvim_win_call(win, vim.fn.winsaveview),
+    }
+  end
+
+  local function apply_focus(focus)
+    if not focus or not focus.buf or not vim.api.nvim_buf_is_valid(focus.buf) then
+      return
+    end
+    local win = vim.fn.win_findbuf(focus.buf)[1]
+    if not win and focus.win and vim.api.nvim_win_is_valid(focus.win) then
+      win = focus.win
+    end
+    if not win or not vim.api.nvim_win_is_valid(win) then
+      return
+    end
+    vim.api.nvim_set_current_win(win)
+    if vim.api.nvim_win_get_buf(win) == focus.buf then
+      pcall(vim.fn.winrestview, focus.view)
+    end
+  end
+
+  local function restore_focus(clear)
+    local focus = saved_focus
+    if clear then
+      saved_focus = nil
+    end
+    apply_focus(focus)
   end
 
   local function open_dapui()
@@ -46,9 +98,14 @@ local function install_debug_ui_listeners()
       return
     end
     ui_active = true
+    explorer_was_open = false
     explorer_cwd = nil
     close_explorer()
+    capture_focus()
     open_dapui()
+    vim.schedule(function()
+      restore_focus(false)
+    end)
   end
 
   local function on_debug_end()
@@ -56,13 +113,29 @@ local function install_debug_ui_listeners()
       return
     end
     ui_active = false
+    local reopen_explorer = explorer_was_open
+    local cwd = explorer_cwd
+    local focus = saved_focus
+    saved_focus = nil
+    explorer_was_open = false
+    explorer_cwd = nil
     pcall(function()
       require("dapui").close()
     end)
-    local cwd = explorer_cwd
-    explorer_cwd = nil
-    pcall(function()
-      require("snacks").explorer({ cwd = cwd })
+    if reopen_explorer then
+      pcall(function()
+        require("snacks").explorer({
+          cwd = cwd,
+          on_show = function()
+            vim.schedule(function()
+              apply_focus(focus)
+            end)
+          end,
+        })
+      end)
+    end
+    vim.schedule(function()
+      apply_focus(focus)
     end)
   end
 
@@ -216,6 +289,7 @@ map("<leader>db", "DapToggleBreakpoint", "Toggle breakpoint")
 map("<leader>dB", function() require("dap").clear_breakpoints() end, "Delete all breakpoints")
 vim.keymap.set("n", "<leader>ds", open_breakpoint_picker, { desc = "Search breakpoints" })
 vim.keymap.set("n", "<leader>dS", dotnet_symbols.download, { desc = "Download .NET debug symbols" })
+vim.keymap.set("n", "<leader>dm", dotnet_counters.open, { desc = "Monitor .NET counters" })
 map("<leader>dc", function() require("dap").run_to_cursor() end, "Run to cursor")
 map("<leader>dr", "DapToggleRepl", "Toggle DAP REPL")
 map("<leader>dj", function() require("dap").down() end, "Go down stack frame")

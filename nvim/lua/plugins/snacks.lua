@@ -221,7 +221,39 @@ require("snacks").setup({
 
 -- Top Pickers & Explorer
 vim.keymap.set("n", "<leader><space>", function() Snacks.picker.smart() end, { desc = "Smart Find Files" })
-vim.keymap.set("n", "<leader>e", function() Snacks.explorer() end, { desc = "File Explorer" })
+local function toggle_explorer()
+  local picker = require("snacks.picker").get({ source = "explorer" })[1]
+  if picker then
+    picker:close()
+    return
+  end
+
+  local win = vim.api.nvim_get_current_win()
+  local buf = vim.api.nvim_win_get_buf(win)
+  local view = vim.api.nvim_win_call(win, vim.fn.winsaveview)
+  local function restore_focus()
+    if not vim.api.nvim_buf_is_valid(buf) then
+      return
+    end
+    local target = vim.fn.win_findbuf(buf)[1]
+    if not target or not vim.api.nvim_win_is_valid(target) then
+      return
+    end
+    vim.api.nvim_set_current_win(target)
+    if vim.api.nvim_win_get_buf(target) == buf then
+      pcall(vim.fn.winrestview, view)
+    end
+  end
+
+  Snacks.explorer({
+    on_show = function()
+      vim.schedule(restore_focus)
+    end,
+  })
+  vim.schedule(restore_focus)
+end
+
+vim.keymap.set("n", "<leader>e", toggle_explorer, { desc = "File Explorer" })
 
 -- Find
 vim.keymap.set("n", "<leader>fb", function() Snacks.picker.buffers() end, { desc = "Buffers" })
