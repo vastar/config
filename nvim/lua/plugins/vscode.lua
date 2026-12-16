@@ -51,3 +51,6 @@ vim.api.nvim_set_hl(0, "PmenuExtra", { fg = "#808080" })
 vim.api.nvim_set_hl(0, "PmenuExtraSel", { fg = "#AEAFAD" })
 vim.api.nvim_set_hl(0, "PmenuMatch", { fg = "#4FC1FF", bold = true })
 vim.api.nvim_set_hl(0, "PmenuMatchSel", { fg = "#FFFFFF", bold = true })
+
+-- XML attribute quotes should use string color
+vim.api.nvim_set_hl(0, "@punctuation.delimiter.xml", { link = "@string" })

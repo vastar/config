@@ -83,6 +83,18 @@ vim.keymap.set("n", "<leader>sp", function()
   require("easy-dotnet.csproj-mappings").add_project_reference(project)
 end, { desc = "Add project reference" })
 
+-- ProjX semantic tokens color XML tags as types; use treesitter XML highlighting instead
+vim.api.nvim_create_autocmd("LspAttach", {
+  group = vim.api.nvim_create_augroup("easy_dotnet_projx_semantic_tokens", { clear = true }),
+  callback = function(args)
+    local client = vim.lsp.get_client_by_id(args.data.client_id)
+    if client and client.name == "easy_dotnet_projx" then
+      vim.lsp.semantic_tokens.enable(false, { client_id = client.id })
+    end
+  end,
+})
+
 return {
   load = load_easy_dotnet,
 }
+

@@ -13,6 +13,14 @@ vim.keymap.set("i", "<C-Space>", function()
   return vim.fn.pumvisible() == 1 and "<C-n>" or vim.fn.pumvisible() == 0 and "<C-x><C-o>"
 end, { expr = true, desc = "Trigger completion or select next match" })
 
+-- Select previous completion item
+vim.keymap.set("i", "<C-S-Space>", function()
+  if vim.fn.pumvisible() == 1 then
+    return "<C-p>"
+  end
+  return ""
+end, { expr = true, desc = "Select previous completion item" })
+
 -- On an empty line, start appending at the current indentation level
 vim.keymap.set("n", "A", function()
   if vim.api.nvim_get_current_line() == "" then
@@ -65,3 +73,6 @@ end, { desc = "Jump/expand snippet, accept completion, or insert Tab" })
 
 -- UUID and timestamp generators
 require("config.generators")
+
+-- Search only within the visible lines of the current window
+require("config.visible_search")

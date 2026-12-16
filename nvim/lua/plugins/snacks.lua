@@ -130,6 +130,7 @@ require("snacks").setup({
   },
   picker = {
     enabled = true,
+    focus = "list",
     actions = {
       list_scroll_left = function(picker)
         if picker.list.win:valid() then

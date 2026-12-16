@@ -8,14 +8,20 @@ vim.api.nvim_create_autocmd("TextYankPost", {
   end,
 })
 
--- Add borders to completion documentation window
+local completion_highlight = require("config.completion_highlight")
+
+-- Add borders and C# signature/type highlighting to LSP floating previews
 -- Issue: https://github.com/neovim/neovim/issues/38248
 local orig_open_floating_preview = vim.lsp.util.open_floating_preview
 ---@diagnostic disable-next-line: duplicate-set-field
 vim.lsp.util.open_floating_preview = function(contents, syntax, opts, ...)
   opts = opts or {}
   opts.border = opts.border or "single"
-  return orig_open_floating_preview(contents, syntax, opts, ...)
+  local bufnr, winid = orig_open_floating_preview(contents, syntax, opts, ...)
+  if syntax == "markdown" and bufnr then
+    completion_highlight.highlight_preview(bufnr)
+  end
+  return bufnr, winid
 end
 
 local function set_popup_border(winid)
@@ -30,6 +36,7 @@ vim.api.nvim_create_autocmd("CompleteChanged", {
     vim.schedule(function()
       local info = vim.fn.complete_info({ "selected" })
       set_popup_border(info.preview_winid)
+      completion_highlight.highlight_preview(info.preview_bufnr)
     end)
   end,
 })
@@ -40,6 +47,10 @@ if vim.api.nvim__complete_set then
   vim.api.nvim__complete_set = function(index, opts)
     local windata = orig(index, opts)
     set_popup_border(windata and windata.winid)
+    vim.schedule(function()
+      local info = vim.fn.complete_info({ "selected" })
+      completion_highlight.highlight_preview(info.preview_bufnr)
+    end)
     return windata
   end
 end
