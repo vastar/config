@@ -62,3 +62,6 @@ vim.keymap.set("i", "<Tab>", function()
   end
   vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<Tab>", true, false, true), "n", false)
 end, { desc = "Jump/expand snippet, accept completion, or insert Tab" })
+
+-- UUID and timestamp generators
+require("config.generators")
