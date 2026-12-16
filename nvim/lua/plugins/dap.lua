@@ -1,5 +1,6 @@
 local M = {}
 local listeners_installed = false
+local dotnet_symbols = require("config.dotnet.symbols")
 
 local function install_debug_ui_listeners()
   if listeners_installed then
@@ -214,6 +215,7 @@ map("<F12>", "DapStepOut", "Step out")
 map("<leader>db", "DapToggleBreakpoint", "Toggle breakpoint")
 map("<leader>dB", function() require("dap").clear_breakpoints() end, "Delete all breakpoints")
 vim.keymap.set("n", "<leader>ds", open_breakpoint_picker, { desc = "Search breakpoints" })
+vim.keymap.set("n", "<leader>dS", dotnet_symbols.download, { desc = "Download .NET debug symbols" })
 map("<leader>dc", function() require("dap").run_to_cursor() end, "Run to cursor")
 map("<leader>dr", "DapToggleRepl", "Toggle DAP REPL")
 map("<leader>dj", function() require("dap").down() end, "Go down stack frame")
