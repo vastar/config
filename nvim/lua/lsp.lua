@@ -1,5 +1,3 @@
-vim.o.completeopt = "fuzzy,menuone,noinsert,popup" -- Options for Insert mode completion
-
 vim.diagnostic.config({ virtual_text = true }) -- Use virtual text for diagnostics
 
 local lsps = {

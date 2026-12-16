@@ -21,11 +21,12 @@ vim.o.smartcase = true -- Override the 'ignorecase' option if the search pattern
 
 vim.o.inccommand = "nosplit" -- Shows the effects of a command incrementally in the buffer
 
-vim.o.splitright = true -- When on, splitting a window will put the new window right of the current one
-vim.o.splitbelow = true -- When on, splitting a window will put the new window below the current one
+vim.o.splitright = true
+vim.o.splitbelow = true
 
-vim.g.netrw_banner = 0 -- Suppress the banner
-vim.g.netrw_liststyle = 3 -- Tree style listing
-vim.g.netrw_preview = 1 -- Preview window shown in a vertically split window
-vim.g.netrw_alto = 0 -- Change from left splitting to right splitting
-vim.g.netrw_winsize = 15 -- Percentage of the current netrw buffer's window to be used for the new window
+vim.o.completeopt = "fuzzy,menuone,noinsert,popup" -- Options for Insert mode completion
+
+vim.o.keymap = "russian-jcukenwin"
+vim.o.iminsert = 0
+vim.o.imsearch = 0
+vim.g.mapleader = " "

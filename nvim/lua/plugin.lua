@@ -1,11 +1,12 @@
 vim.pack.add({
+  -- deps
   "https://github.com/nvim-tree/nvim-web-devicons",
   "https://github.com/nvim-lua/plenary.nvim",
   "https://github.com/nvim-neotest/nvim-nio",
   "https://github.com/j-hui/fidget.nvim",
-
+  -- themes
   "https://github.com/Mofiqul/vscode.nvim",
-
+  -- tools
   "https://github.com/kylechui/nvim-surround",
   "https://github.com/windwp/nvim-autopairs",
   "https://github.com/NMAC427/guess-indent.nvim",
@@ -14,22 +15,18 @@ vim.pack.add({
   "https://github.com/sQVe/sort.nvim",
   "https://github.com/johmsalas/text-case.nvim",
   "https://github.com/folke/which-key.nvim",
-  "https://github.com/folke/trouble.nvim",
   "https://github.com/folke/snacks.nvim",
   "https://github.com/esmuellert/codediff.nvim",
-
-  "https://github.com/nvim-telescope/telescope.nvim",
-  "https://github.com/nvim-telescope/telescope-fzf-native.nvim",
-
+  -- status
   "https://github.com/nvim-lualine/lualine.nvim",
-
+  -- lsp
   "https://github.com/nvim-treesitter/nvim-treesitter",
   "https://github.com/neovim/nvim-lspconfig",
-
+  -- file types
   "https://github.com/hat0uma/csvview.nvim",
   "https://github.com/rest-nvim/rest.nvim",
   "https://github.com/GustavEikaas/easy-dotnet.nvim",
-
+  -- debug
   "https://github.com/mfussenegger/nvim-dap",
   "https://github.com/rcarriga/nvim-dap-ui",
 })
@@ -57,7 +54,6 @@ require("which-key").setup({
     border = "single"
   }
 })
-require("trouble").setup({})
 require("snacks").setup({
   bigfile = {
     enabled = true,
@@ -65,6 +61,10 @@ require("snacks").setup({
     line_length = 250
   },
   lazygit = {},
+  picker =
+  {
+    enabled = true
+  },
 })
 
 require("nvim-treesitter").install({
@@ -110,14 +110,6 @@ local dotnet = require("easy-dotnet")
 dotnet.setup()
 
 require("dapui").setup()
-
-local telescope = require("telescope")
-telescope.setup({
-  defaults = {
-    file_ignore_patterns = { "bin/*", "obj/*", "node_modules/*" },
-  }
-})
-telescope.load_extension("rest")
 
 require("lualine").setup({
   options = {
