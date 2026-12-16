@@ -127,6 +127,18 @@ vim.api.nvim_create_autocmd("InsertLeave", {
 })
 
 local function show_signature_help()
+  local bufnr = vim.api.nvim_get_current_buf()
+  local supported = false
+  for _, client in ipairs(vim.lsp.get_clients({ bufnr = bufnr })) do
+    if client.server_capabilities.signatureHelpProvider then
+      supported = true
+      break
+    end
+  end
+  if not supported then
+    return
+  end
+
   vim.lsp.buf.signature_help({
     silent = true,
     border = "single",
