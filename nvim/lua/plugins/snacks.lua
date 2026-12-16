@@ -114,6 +114,17 @@ local function explorer_dotnet_command(picker, action)
   end
 end
 
+local search_exclude = {
+  ".gitignore",
+  "**/.gitignore",
+  "bin/**",
+  "**/bin/**",
+  "obj/**",
+  "**/obj/**",
+  "node_modules/**",
+  "**/node_modules/**",
+}
+
 require("snacks").setup({
   bigfile = {
     enabled = true,
@@ -158,6 +169,15 @@ require("snacks").setup({
       },
     },
     sources = {
+      grep = {
+        exclude = search_exclude,
+      },
+      grep_word = {
+        exclude = search_exclude,
+      },
+      files = {
+        exclude = search_exclude,
+      },
       explorer = {
         layout = {
           preview = {

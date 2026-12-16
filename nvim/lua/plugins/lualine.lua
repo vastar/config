@@ -15,6 +15,6 @@ require("lualine").setup({
   },
   sections = {
     lualine_a = { "mode", dotnet_lualine("jobs") },
-    lualine_x = { dotnet_lualine("active_project"), "rest", "lsp_status", "filetype", "fileformat", "encoding" },
+    lualine_x = { dotnet_lualine("active_project"), "rest", "lsp_status", "filetype", "encoding", "fileformat" },
   },
 })
