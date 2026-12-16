@@ -64,6 +64,12 @@ local function find_current_project()
     end, { path = start, upward = true, type = "file", limit = 1 })[1]
 end
 
+-- Browse source generated C# files through the Roslyn workspace API
+local source_generated = require("config.dotnet.source_generated")
+vim.keymap.set("n", "<leader>sG", function()
+  source_generated.pick()
+end, { desc = "Source Generated Files" })
+
 -- Add a reference to another project in the solution using easy-dotnet's picker
 vim.keymap.set("n", "<leader>sp", function()
   if not package.loaded["easy-dotnet"] then

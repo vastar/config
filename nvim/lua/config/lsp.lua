@@ -156,7 +156,7 @@ for _, lsp in pairs(lsps) do
   end
 end
 
-require("config.dotnet_decompile")
+require("config.dotnet.dotnet_decompile")
 
 -- Ignore transient Roslyn errors when its workspace reloads during a solution build
 local original_diagnostic_handler = vim.lsp.handlers["textDocument/diagnostic"]
