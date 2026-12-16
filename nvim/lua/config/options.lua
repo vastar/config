@@ -1,3 +1,7 @@
+-- General editor options
+
+vim.g.mapleader = " "
+
 vim.o.swapfile = false -- Do not use a swapfile for the buffer
 vim.o.fileencodings = "ucs-bom,utf-8,cp1251,koi8-r"
 
@@ -29,4 +33,17 @@ vim.o.completeopt = "fuzzy,menuone,noinsert,popup" -- Options for Insert mode co
 vim.o.keymap = "russian-jcukenwin"
 vim.o.iminsert = 0
 vim.o.imsearch = 0
-vim.g.mapleader = " "
+
+-- Appearance
+
+vim.o.termguicolors = true
+vim.o.cursorline = true
+vim.o.colorcolumn = "120"
+vim.o.list = true
+-- Render tabs as a line ending with a tabstop arrow
+vim.o.listchars = "multispace:·,lead:·,trail:·,tab:──▸,nbsp:+"
+vim.o.pumborder = "single"
+vim.o.winborder = "single"
+-- Pseudo-transparency for popup/dropdown menus and floating windows
+vim.o.pumblend = 10
+vim.o.winblend = 10

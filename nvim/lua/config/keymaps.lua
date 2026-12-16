@@ -1,0 +1,59 @@
+-- Non-plugin keymaps
+
+-- Toggle the use of typing language characters
+vim.keymap.set({ "i", "c" }, "<A-Space>", "<C-^>", { desc = "Toggle the use of typing language characters" })
+
+-- Trigger completion or select next match
+vim.keymap.set("i", "<C-Space>", function()
+  return vim.fn.pumvisible() == 1 and "<C-n>" or vim.fn.pumvisible() == 0 and "<C-x><C-o>"
+end, { expr = true, desc = "Trigger completion or select next match" })
+
+-- On an empty line, start appending at the current indentation level
+vim.keymap.set("n", "A", function()
+  if vim.api.nvim_get_current_line() == "" then
+    local row = vim.api.nvim_win_get_cursor(0)[1]
+    local indent = 0
+    for i = row - 1, 1, -1 do
+      local prev = vim.api.nvim_buf_get_lines(0, i - 1, i, false)[1]
+      if prev and prev:match("%S") then
+        indent = #(prev:match("^%s*") or "")
+        if prev:match("[{[(]%s*$") then
+          indent = indent + vim.bo.shiftwidth
+        end
+        break
+      end
+    end
+    if indent > 0 then
+      return "A" .. string.rep(" ", indent)
+    end
+  end
+  return "A"
+end, { expr = true, desc = "Append at current indent on empty line" })
+
+-- Show LSP signature help in normal mode
+vim.keymap.set("n", "<leader>ls", function()
+  require("config.lsp").signature_help()
+end, { desc = "Show signature help" })
+
+-- Expand a C# snippet trigger before the cursor
+vim.keymap.set("i", "<C-l>", function()
+  require("config.snippets").expand()
+end, { desc = "Expand C# snippet" })
+
+-- Jump/expand snippet, accept completion, or insert a tab
+vim.keymap.set("i", "<Tab>", function()
+  if vim.snippet.active({ direction = 1 }) then
+    vim.snippet.jump(1)
+    return
+  end
+  local snippets = require("config.snippets")
+  if snippets.can_expand() then
+    snippets.expand()
+    return
+  end
+  if vim.fn.pumvisible() == 1 then
+    vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<C-y>", true, false, true), "n", false)
+    return
+  end
+  vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<Tab>", true, false, true), "n", false)
+end, { desc = "Jump/expand snippet, accept completion, or insert Tab" })
