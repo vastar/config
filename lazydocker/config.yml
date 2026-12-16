@@ -1,2 +1,12 @@
 gui:
   border: single
+  theme:
+    activeBorderColor:
+      - '#3994BC'
+      - bold
+    inactiveBorderColor:
+      - '#8C8C8C'
+    optionsTextColor:
+      - '#48A0C7'
+    selectedLineBgColor:
+      - '#323334'
