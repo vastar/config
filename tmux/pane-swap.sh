@@ -1,5 +1,5 @@
 #!/bin/sh
-# Directional pane swap helper for the tmux modal key map.
+# Directional pane swap helper for the tmux Alt+H/J/K/L bindings.
 # Usage: pane-swap.sh <h|j|k|l|1-9> <current-pane-id>
 
 set -eu
