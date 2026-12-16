@@ -1,0 +1,63 @@
+{
+  "plugins": [
+    "opencode-websearch-deepseek@latest",
+    "opencode-loop-recover",
+    "opencode-skills-tui"
+  ],
+  "provider": {
+    "polystrata": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "PolyStrata",
+      "options": {
+        "baseURL": "http://127.0.0.1:8080/v1"
+      },
+      "models": {
+        "qwen4": {
+          "name": "Qwen4",
+          "limit": {
+            "context": 262144,
+            "output": 8192
+          },
+          "compaction_threshold": 80,
+          "compaction_model": "polystrata/qwen4",
+          "settings": {
+            "compaction": {
+              "keep": {
+                "tokens": 24000
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "compaction": {
+    "auto": false
+  },
+  "mcp": {
+    "servers": {
+      "filesystem": {
+        "type": "local",
+        "command": ["npx", "-y", "@modelcontextprotocol/server-filesystem"]
+      },
+      "roslynaut": {
+        "type": "local",
+        "command": ["dnx", "-y", "roslynaut"],
+        "disabled": true
+      },
+      "dotnet-debugger": {
+        "type": "local",
+        "command": ["dnx", "-y", "debug-mcp"],
+        "disabled": true
+      },
+      "LibreTranslate": {
+        "type": "local",
+        "command": ["npx", "-y", "@libretranslate/mcp"],
+        "environment": {
+          "LIBRETRANSLATE_API_URL": "http://localhost:5000"
+        },
+        "disabled": true
+      }
+    }
+  }
+}
