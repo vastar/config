@@ -1,7 +1,11 @@
 #!/bin/sh
+# Wrapper for netcoredbg that preloads libunwind.
 # Work around libmscordaccore.so missing libunwind linkage in the .NET 11
 # runtime package on Arch; without this netcoredbg fails to attach with
 # CORDBG_E_DEBUG_COMPONENT_MISSING (0x80131c3c).
+#
+# Prefers a system netcoredbg and falls back to the binary bundled with the
+# easy-dotnet-server dotnet tool.
 
 for lib in /usr/lib/libunwind-x86_64.so.8 /usr/lib/libunwind-x86_64.so; do
   if [ -e "$lib" ]; then
@@ -11,4 +15,63 @@ for lib in /usr/lib/libunwind-x86_64.so.8 /usr/lib/libunwind-x86_64.so; do
   fi
 done
 
-exec /usr/bin/netcoredbg "$@"
+self="$0"
+case "$self" in
+  /*) ;;
+  *) self="$(pwd)/$self" ;;
+esac
+
+bin="$(command -v netcoredbg 2>/dev/null || true)"
+if [ -n "$bin" ] && [ "$bin" != "$self" ]; then
+  exec "$bin" "$@"
+fi
+
+case "$(uname -s)-$(uname -m)" in
+  Linux-x86_64) rid="linux-x64" ;;
+  Linux-aarch64|Linux-arm64) rid="linux-arm64" ;;
+  Darwin-x86_64) rid="osx-x64" ;;
+  Darwin-arm64) rid="osx-arm64" ;;
+  *) rid="" ;;
+esac
+
+find_bundled() {
+  [ -n "$rid" ] || return 1
+
+  host_tools=""
+  easydotnet_bin="$(command -v dotnet-easydotnet 2>/dev/null || true)"
+  if [ -n "$easydotnet_bin" ]; then
+    host_tools="$(dirname "$easydotnet_bin")"
+  fi
+
+  for tools_dir in \
+    "$host_tools" \
+    "${DOTNET_CLI_HOME:+$DOTNET_CLI_HOME/.dotnet/tools}" \
+    "${DOTNET_CLI_HOME:-}/tools" \
+    "$HOME/.dotnet/tools"; do
+    [ -n "$tools_dir" ] || continue
+    store="$tools_dir/.store/easydotnet"
+    [ -d "$store" ] || continue
+
+    candidate="$(
+      find "$store" -type f -path "*/tools/netcoredbg/$rid/netcoredbg" 2>/dev/null \
+        | sort -V | tail -n 1
+    )"
+    if [ -n "$candidate" ]; then
+      printf '%s\n' "$candidate"
+      return 0
+    fi
+  done
+  return 1
+}
+
+bin="$(find_bundled || true)"
+if [ -z "$bin" ] && [ -x /usr/bin/netcoredbg ]; then
+  bin=/usr/bin/netcoredbg
+fi
+
+if [ -z "$bin" ]; then
+  echo "netcoredbg: system binary not found and no bundled easy-dotnet netcoredbg available" >&2
+  exit 127
+fi
+
+exec "$bin" "$@"

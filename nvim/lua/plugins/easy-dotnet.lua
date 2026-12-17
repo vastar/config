@@ -1,5 +1,22 @@
 local group = vim.api.nvim_create_augroup("easy_dotnet_lazy", { clear = true })
 
+-- Use the wrapper for both system and easy-dotnet's bundled netcoredbg so it
+-- can preload libunwind for .NET 11 compatibility. The wrapper picks the system
+-- binary when present and falls back to the bundled one from the dotnet tool store.
+local function resolve_netcoredbg()
+  local wrapper = vim.fn.stdpath("config") .. "/tools/netcoredbg"
+  if vim.fn.executable(wrapper) == 1 then
+    return wrapper
+  end
+
+  if vim.fn.executable("netcoredbg") == 1 then
+    return vim.fn.exepath("netcoredbg")
+  end
+
+  -- Return nil to let easy-dotnet use its bundled netcoredbg engine directly.
+  return nil
+end
+
 local function load_easy_dotnet()
   if package.loaded["easy-dotnet"] then
     vim.api.nvim_clear_autocmds({ group = group })
@@ -15,9 +32,10 @@ local function load_easy_dotnet()
       type = "file_scoped",
     },
     debugger = {
-      -- Use system netcoredbg through a wrapper that preloads libunwind.
-      -- Without it .NET 11 fails with CORDBG_E_DEBUG_COMPONENT_MISSING (0x80131c3c).
-      bin_path = vim.fn.stdpath("config") .. "/tools/netcoredbg",
+      -- System netcoredbg wins when present (through the libunwind wrapper on
+      -- Arch); otherwise nil makes easy-dotnet use its bundled netcoredbg.
+      bin_path = resolve_netcoredbg(),
+      engine = "netcoredbg",
     },
     lsp = {
       config = {
