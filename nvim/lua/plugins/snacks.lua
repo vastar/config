@@ -114,16 +114,7 @@ local function explorer_dotnet_command(picker, action)
   end
 end
 
-local search_exclude = {
-  ".gitignore",
-  "**/.gitignore",
-  "bin/**",
-  "**/bin/**",
-  "obj/**",
-  "**/obj/**",
-  "node_modules/**",
-  "**/node_modules/**",
-}
+local search_exclude = require("config.search_exclude")
 
 require("snacks").setup({
   bigfile = {
@@ -356,6 +347,9 @@ vim.keymap.set("n", "<leader>st", function()
   local args = {}
   for _, glob in ipairs(test_globs) do
     vim.list_extend(args, { "-g", glob })
+  end
+  for _, pattern in ipairs(search_exclude) do
+    vim.list_extend(args, { "--glob=!" .. pattern })
   end
   Snacks.picker.files({
     title = "Test Files",

@@ -43,6 +43,13 @@ vim.pack.add({
   load = function() end,
 })
 
+-- Load grug-far lazily on the first search-replace action
+vim.pack.add({
+  "https://github.com/MagicDuck/grug-far.nvim",
+}, {
+  load = function() end,
+})
+
 -- Plugin configuration load order
 require("plugins.vscode")
 require("plugins.autopairs")
@@ -53,6 +60,7 @@ require("plugins.sort")
 require("plugins.text-case")
 require("plugins.which-key")
 require("plugins.snacks")
+require("plugins.grug-far")
 require("plugins.mason")
 require("plugins.treesitter")
 require("plugins.csvview")
