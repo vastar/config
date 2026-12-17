@@ -13,6 +13,20 @@ vim.cmd.colorscheme("vscode")
 vim.api.nvim_set_hl(0, "CursorLine", { bg = "#2a2a2a" })
 vim.api.nvim_set_hl(0, "ColorColumn", { bg = "#2a2a2a" })
 
+-- Explicit opaque backgrounds for floating windows and popups.
+-- The vscode colorscheme is configured with transparent = true (Normal bg = NONE),
+-- so without these the popups blend against the terminal background and become
+-- fully see-through in translucent terminals (e.g. Windows Terminal with acrylic).
+vim.api.nvim_set_hl(0, "NormalFloat", { fg = "#D4D4D4", bg = "#202020" })
+vim.api.nvim_set_hl(0, "LspFloatWinNormal", { fg = "#D4D4D4", bg = "#202020" })
+vim.api.nvim_set_hl(0, "FloatBorder", { fg = "#808080", bg = "#202020" })
+vim.api.nvim_set_hl(0, "FloatTitle", { fg = "#D4D4D4", bg = "#202020", bold = true })
+vim.api.nvim_set_hl(0, "FloatFooter", { fg = "#D4D4D4", bg = "#202020" })
+vim.api.nvim_set_hl(0, "Pmenu", { fg = "#D4D4D4", bg = "#202020" })
+vim.api.nvim_set_hl(0, "PmenuBorder", { fg = "#808080", bg = "#202020" })
+vim.api.nvim_set_hl(0, "SnacksPicker", { fg = "#D4D4D4", bg = "#202020" })
+vim.api.nvim_set_hl(0, "SnacksPickerBorder", { fg = "#808080", bg = "#202020" })
+
 -- Completion menu highlighting
 local completion_kind_colors = {
   Text = "#D4D4D4",
