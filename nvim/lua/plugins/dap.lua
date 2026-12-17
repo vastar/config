@@ -142,6 +142,8 @@ local function install_debug_ui_listeners()
   dap.listeners.after.event_initialized["plugins.dap"] = on_debug_start
   dap.listeners.before.event_terminated["plugins.dap"] = on_debug_end
   dap.listeners.before.event_exited["plugins.dap"] = on_debug_end
+
+  require("config.dotnet.exception_filter").install(dap)
 end
 
 local function load_dap()

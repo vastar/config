@@ -435,6 +435,76 @@ local function open_from_source(mode, path, line, word)
   return true
 end
 
+local function parse_frame_name(frame_name)
+  if type(frame_name) ~= "string" then
+    return nil, nil
+  end
+  local head = vim.trim(frame_name:match("^([^%(]+)") or frame_name)
+  local method = head:match("([^%.]+)$")
+  local type_name = head:match("^(.+)%.[^%.]+$")
+  if type_name then
+    type_name = type_name:gsub("%.$", "")
+  end
+  if not type_name or type_name == "" then
+    return nil, method
+  end
+  return type_name, method
+end
+
+--- Decompile a type from an assembly for a DAP stack frame.
+---@param frame table dap.StackFrame
+---@param assembly string Path to the assembly containing the frame
+---@param cb fun(ok: boolean, path?: string, line?: integer)
+function M.decompile_frame(frame, assembly, cb)
+  local type_name, method = parse_frame_name(frame and frame.name)
+  local ilspy = vim.fn.exepath("ilspycmd")
+  if not type_name or ilspy == "" or type(assembly) ~= "string" or assembly == "" or not uv.fs_stat(assembly) then
+    cb(false)
+    return
+  end
+
+  local cmd = { ilspy, "--disable-updatecheck", "-lv", "CSharp1" }
+  local ref_dir = vim.fs.dirname(assembly)
+  if ref_dir and ref_dir ~= "" then
+    vim.list_extend(cmd, { "-r", ref_dir })
+  end
+  vim.list_extend(cmd, { "-t", type_name, assembly })
+
+  vim.system(cmd, { text = true }, function(obj)
+    if obj.code ~= 0 or not obj.stdout or obj.stdout == "" then
+      vim.schedule(function()
+        cb(false)
+      end)
+      return
+    end
+
+    vim.schedule(function()
+      local version = vim.fn.fnamemodify(assembly, ":h:t")
+      local cache_dir = vim.fs.joinpath(vim.fn.stdpath("cache"), "dotnet-decompiled", version)
+      vim.fn.mkdir(cache_dir, "p")
+      local safe_name = type_name:gsub("[^%w%._-]", "_")
+      local out_path = vim.fs.joinpath(cache_dir, safe_name .. ".cs")
+      local lines = vim.split(obj.stdout:gsub("\r\n", "\n"):gsub("\n+$", ""), "\n", { plain = true })
+      table.insert(lines, 1, "")
+      table.insert(lines, 1, "// Decompiled C# (minimal syntax) from " .. assembly)
+      vim.fn.writefile(lines, out_path)
+
+      local line_no = 1
+      if method and method ~= "" and not method:match("^%.") then
+        local needle = vim.pesc(method) .. "%s*%("
+        for i, text in ipairs(lines) do
+          if text:find("%f[%w_]" .. needle) then
+            line_no = i
+            break
+          end
+        end
+      end
+
+      cb(true, out_path, line_no)
+    end)
+  end)
+end
+
 local function open_code_navigation(mode)
   local word = vim.fn.expand("<cword>")
   local params = vim.lsp.util.make_position_params(0, "utf-16")
